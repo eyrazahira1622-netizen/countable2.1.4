@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Misi Angkasawan CountAble - SP 2.1.4</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    body { 
+      font-family: 'Fredoka', sans-serif; 
+    }
+    .space-bg { 
+      background: #020617; 
+      overflow-x: hidden; 
+    }
+    .star { 
+      position: absolute; 
+      background-color: white; 
+      border-radius: 50%; 
+      animation: twinkle 4s infinite ease-in-out; 
+    }
+    @keyframes twinkle { 
+      0%, 100% { opacity: 0.15; transform: scale(0.8); } 
+      50% { opacity: 0.7; transform: scale(1.2); } 
+    }
+    
+    /* Active Column Highlight Focus Glow */
+    .active-col-sa { box-shadow: 0 0 25px rgba(34, 197, 94, 0.85); border-color: #22c55e !important; background-color: rgba(34, 197, 94, 0.25); }
+    .active-col-puluh { box-shadow: 0 0 25px rgba(236, 72, 153, 0.85); border-color: #ec4899 !important; background-color: rgba(236, 72, 153, 0.25); }
+    .active-col-ratus { box-shadow: 0 0 25px rgba(59, 130, 246, 0.85); border-color: #3b82f6 !important; background-color: rgba(59, 130, 246, 0.25); }
+    .active-col-ribu { box-shadow: 0 0 25px rgba(168, 85, 247, 0.85); border-color: #a855f7 !important; background-color: rgba(168, 85, 247, 0.25); }
+    .active-col-puluhRibu { box-shadow: 0 0 25px rgba(249, 115, 22, 0.85); border-color: #f97316 !important; background-color: rgba(249, 115, 22, 0.25); }
+    .active-carry-box { box-shadow: 0 0 20px rgba(234, 179, 8, 0.9); border-color: #eab308 !important; background-color: rgba(234, 179, 8, 0.25); }
+
+    .timeline-track {
+      background: repeating-linear-gradient(90deg, rgba(99, 102, 241, 0.2), rgba(99, 102, 241, 0.2) 10px, transparent 10px, transparent 20px);
+    }
+
+    /* Custom Scrollbar for Workspace */
+    .workspace-scroll::-webkit-scrollbar {
+      height: 8px;
+    }
+    .workspace-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5); 
+      border-radius: 10px;
+    }
+    .workspace-scroll::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.5); 
+      border-radius: 10px;
+    }
+    .workspace-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.8); 
+    }
+  </style>
+</head>
+<body class="space-bg min-h-screen text-white flex flex-col justify-between p-3 md:p-5 select-none relative">
+
+  <!-- Background decorative star elements -->
+  <div id="stars-container" class="absolute inset-0 pointer-events-none z-0 overflow-hidden"></div>
+
+  <!-- ========================================================================================= -->
+  <!-- HALAMAN 1: PANGKALAN SETUP UTAMA                                                          -->
+  <!-- ========================================================================================= -->
+  <div id="screen-front-page" class="w-full max-w-6xl mx-auto flex flex-col justify-between space-y-6 z-10 bg-[#020617]">
+    
+    <div class="text-center py-4 shrink-0 bg-slate-900 border border-slate-800 rounded-3xl p-5">
+      <span class="text-6xl">🚀</span>
+      <h1 class="text-3xl md:text-5xl font-black bg-gradient-to-r from-cyan-400 via-indigo-400 to-pink-400 bg-clip-text text-transparent mt-2">Misi Angkasawan CountAble</h1>
+      <p class="text-slate-300 text-xs md:text-sm mt-1">Sistem Aktiviti Intervensi Matematik SP 2.1.4 (Menyelesaikan Masalah Harian)</p>
+    </div>
+
+    <div class="bg-gradient-to-r from-indigo-950 to-slate-900 border-2 border-indigo-500 rounded-3xl p-5 shadow-lg shrink-0 space-y-3">
+      <div class="flex flex-col sm:flex-row justify-between items-center gap-3">
+        <div>
+          <h3 class="text-md font-extrabold text-cyan-300 flex items-center gap-2">
+            <span>🔐</span> KONTROL KOD KELAS GURU
+          </h3>
+          <p class="text-xs text-slate-300">Masukkan Kod Kelas anda untuk memulakan dan melihat progress murid-murid kelas anda sahaja.</p>
+        </div>
+        <div class="flex gap-2 w-full sm:w-auto">
+          <input type="text" id="class-code-input" value="KELAS-1A" class="bg-slate-950 border-2 border-slate-700 text-yellow-400 font-extrabold text-sm px-4 py-2 rounded-xl focus:outline-none focus:border-cyan-400 uppercase tracking-widest w-full sm:w-48 text-center">
+          <button onclick="confirmClassCode()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-xs px-5 py-2 rounded-xl shadow-md transition active:scale-95 shrink-0">
+            Sahkan Kelas 🔐
+          </button>
+        </div>
+      </div>
+      <div class="text-[10px] text-yellow-400/90 font-medium">
+        * Status Terkini: Kelas aktif ialah <span id="active-class-code-indicator" class="font-extrabold underline">KELAS-1A</span>. Data disimpan secara berasingan.
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <section class="lg:col-span-7 bg-slate-900 border-2 border-slate-800 rounded-3xl p-5 flex flex-col justify-between space-y-4">
+        <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+          <h2 class="text-md md:text-lg font-bold text-cyan-400 flex items-center gap-2">
+            <span>👥</span> Pendaftaran Kumpulan (Maks 4 Murid)
+          </h2>
+          <button onclick="addNewGroup()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-3 py-2 rounded-xl transition flex items-center gap-1 active:scale-95">
+            ➕ Tambah Kumpulan Baru
+          </button>
+        </div>
+        <div id="groups-register-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[280px] overflow-y-auto pr-1">
+          <!-- Dynamic group cards -->
+        </div>
+      </section>
+
+      <section class="lg:col-span-5 bg-slate-900 border-2 border-slate-800 rounded-3xl p-5 flex flex-col justify-between space-y-4">
+        <div>
+          <h2 class="text-md md:text-lg font-bold text-yellow-400 flex items-center gap-2 border-b border-slate-800 pb-3 mb-3">
+            <span>⚙️</span> Tetapan Kemasukan Bilik Misi
+          </h2>
+          <p class="text-xs text-slate-400 leading-relaxed mb-4">Sila pilih Kumpulan dan Bilik Kuiz untuk memulakan misi.</p>
+          
+          <div class="space-y-3.5">
+            <div class="flex flex-col space-y-1.5">
+              <label class="text-xs text-slate-300 font-semibold">1. Pilih Kumpulan Aktif:</label>
+              <select id="select-active-group-dropdown" onchange="syncCurrentConfigSelection()" class="w-full bg-slate-950 border border-slate-700 text-sm rounded-xl px-3 py-2 text-cyan-300 font-bold focus:outline-none"></select>
+            </div>
+            <div class="flex flex-col space-y-1.5">
+              <label class="text-xs text-slate-300 font-semibold">2. Pilih Bilik Kuiz Tambah:</label>
+              <select id="select-active-room-dropdown" onchange="syncCurrentConfigSelection()" class="w-full bg-slate-950 border border-slate-700 text-sm rounded-xl px-3 py-2 text-yellow-400 font-bold focus:outline-none">
+                <option value="0">Soalan 1 (Roti)</option>
+                <option value="1">Soalan 2 (Buku Teks)</option>
+                <option value="2">Soalan 3 (Setem Hafiz)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <button onclick="launchSelectedGameRoom()" class="w-full bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black text-sm py-3 rounded-2xl shadow-lg active:scale-95 transition-all">
+          MASUK KE BILIK KUIZ SEKARANG 🛸
+        </button>
+      </section>
+    </div>
+
+    <div class="bg-indigo-950/60 border-2 border-indigo-500 rounded-3xl p-6 text-center shadow-xl space-y-4 shrink-0">
+      <div class="max-w-2xl mx-auto space-y-1">
+        <h3 class="text-lg font-extrabold text-yellow-400">📊 SISTEM PAPARAN MARKAH PROJEKTOR HADAPAN KELAS</h3>
+        <p class="text-xs text-slate-300">Klik butang di bawah untuk membuka skrin keputusan/pemantauan kesemua kumpulan secara langsung (Real-Time) bagi rujukan kelas.</p>
+      </div>
+      <button onclick="switchView('leaderboard')" class="bg-gradient-to-r from-yellow-500 via-amber-500 to-orange-500 text-slate-950 font-black text-sm px-10 py-3 rounded-2xl shadow-lg hover:brightness-110 active:scale-95 transition-all">
+        BUKA SKRIN PAPARAN KEPUTUSAN KELAS 📊
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================================= -->
+  <!-- HALAMAN 2: SKRIN PERMAINAN AKTIF (BILIK GAME SCREEN)                                      -->
+  <!-- ========================================================================================= -->
+  <div id="screen-game-active" class="w-full max-w-6xl mx-auto flex flex-col justify-between space-y-4 hidden z-10 bg-[#020617] p-4 rounded-3xl border border-slate-800">
+    
+    <header class="bg-slate-900 border border-slate-800 rounded-2xl p-3 shadow-lg space-y-2.5 shrink-0">
+      <div class="flex flex-col sm:flex-row justify-between items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="backToFrontPage()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-3 py-1.5 rounded-xl border border-slate-700 transition flex items-center gap-1 active:scale-95 cursor-pointer">
+            🏠 Simpan & Keluar
+          </button>
+          
+          <div class="flex items-center gap-2 bg-slate-950/80 px-2.5 py-1 rounded-xl border border-slate-800">
+            <button onclick="navigateRoom(-1)" class="text-cyan-400 hover:text-cyan-300 font-extrabold text-md px-1.5 active:scale-90 transition" title="Soalan Sebelumnya">◀</button>
+            <div class="text-center min-w-[130px]">
+              <h1 class="text-[11px] font-bold text-cyan-300 leading-none" id="header-active-group-title">Kumpulan Alpha</h1>
+              <p class="text-[9px] text-slate-400 font-semibold" id="header-active-room-subtitle">Soalan 1</p>
+            </div>
+            <button onclick="navigateRoom(1)" class="text-cyan-400 hover:text-cyan-300 font-extrabold text-md px-1.5 active:scale-90 transition" title="Soalan Seterusnya">▶</button>
+          </div>
+        </div>
+
+        <div id="timer-container-box" class="flex items-center gap-2 bg-slate-950 px-3.5 py-1 rounded-xl border border-slate-700 shrink-0">
+          <span class="text-base">⏱️</span>
+          <div class="text-left">
+            <span id="timer-countdown-display" class="text-sm font-mono font-black text-yellow-400">10:00</span>
+          </div>
+        </div>
+
+        <div class="bg-indigo-950 border border-indigo-500/30 rounded-xl px-3.5 py-1 text-center shrink-0">
+          <span class="text-[8px] text-indigo-400 uppercase font-bold block leading-none">Bahan Api</span>
+          <div id="active-group-live-fuel-text" class="text-xs font-black text-yellow-400">0%</div>
+        </div>
+      </div>
+
+      <div class="relative bg-slate-950 rounded-xl p-2.5 border border-slate-800">
+        <div class="flex justify-between items-center text-[8px] text-slate-400 mb-0.5 px-1 font-semibold">
+          <span>🌍 Bumi</span>
+          <span id="distance-tracker" class="text-cyan-300 font-bold">KEMAJUAN KAWALAN ROKET: 0%</span>
+          <span>🪐 Planet CountAble</span>
+        </div>
+        <div class="h-2 w-full bg-slate-900 rounded-full relative overflow-hidden flex items-center px-1">
+          <div class="absolute inset-0 timeline-track"></div>
+          <div id="timeline-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 rounded-full transition-all duration-700" style="width: 0%;"></div>
+        </div>
+        <div id="timeline-rocket" class="absolute top-[18px] left-[0%] -ml-3.5 transition-all duration-700 ease-out">
+          <svg class="w-7 h-7 drop-shadow-[0_0_8px_rgba(34,211,238,0.6)]" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g transform="rotate(90, 50, 50)">
+              <path d="M50 15 C40 45 35 80 35 100 L65 100 C65 80 60 45 50 15 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+              <path d="M50 15 C44 32 40 50 40 60 L60 60 C60 50 56 32 50 15 Z" fill="#ef4444"/>
+              <circle cx="50" cy="75" r="8" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5"/>
+              <path d="M35 80 L20 105 C18 108 22 110 26 107 L35 95 Z" fill="#ef4444"/>
+              <path d="M65 80 L80 105 C82 108 78 110 74 107 L65 95 Z" fill="#ef4444"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <section class="bg-slate-900 border-2 border-amber-400/80 rounded-2xl p-4 md:p-5 shadow-[0_0_20px_rgba(251,191,36,0.15)] shrink-0 relative overflow-hidden">
+      <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400"></div>
+      <div class="flex items-center gap-2.5 mb-3">
+        <span class="text-2xl animate-pulse">💡</span>
+        <h2 class="text-sm md:text-base uppercase font-black tracking-widest text-amber-400 bg-amber-950/50 px-3 py-1 rounded-lg border border-amber-500/30 shadow-sm">
+          Soalan Masalah Harian
+        </h2>
+      </div>
+      <div id="active-word-problem-text" class="text-sm md:text-base text-white font-semibold leading-relaxed drop-shadow-md">
+        <!-- Question injected here -->
+      </div>
+    </section>
+
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch flex-grow min-h-[300px]">
+      
+      <!-- Left Column: Sifir Code Key -->
+      <section class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between space-y-3">
+        <div>
+          <span class="text-yellow-400 text-xs font-bold block mb-2 text-center uppercase tracking-wider">🗺️ Papan Sifir Rujukan Kod Rahsia</span>
+          <div id="dynamic-codebook-container" class="grid grid-cols-3 gap-1.5 text-center text-xs font-semibold">
+            <!-- Box dijana secara automatik -->
+          </div>
+        </div>
+        <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-xs mt-3">
+          <span class="text-slate-400 block font-semibold mb-1 text-[9px] uppercase">Senarai Ahli Kumpulan Aktif:</span>
+          <div id="active-members-names-pills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </section>
+
+      <!-- Center Column: WORKSPACE -->
+      <section class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3 relative overflow-hidden">
+        
+        <!-- Horizon Scrolling Container -->
+        <div id="workspace-scroll-area" class="flex-grow flex items-center justify-center gap-5 overflow-x-auto w-full pb-3 px-1 scroll-smooth workspace-scroll">
+          
+          <!-- BENTUK LAZIM BLOCK 1 -->
+          <div id="block-lazim-1" class="relative bg-slate-950 border border-slate-800 p-3 rounded-2xl shadow-xl w-[310px] shrink-0">
+            <!-- Headers -->
+            <div id="b1-row-hdr" class="grid grid-cols-6 text-center font-bold text-[8px] uppercase tracking-wider mb-1.5">
+              <div></div>
+              <div id="b1-hdr-puluhRibu" class="text-orange-400 hidden">P.Ribu</div>
+              <div id="b1-hdr-ribu" class="text-purple-400 hidden">Ribu</div>
+              <div id="b1-hdr-ratus" class="text-blue-400">Ratus</div>
+              <div id="b1-hdr-puluh" class="text-pink-400">Puluh</div>
+              <div id="b1-hdr-sa" class="text-emerald-400">Sa</div>
+            </div>
+            <!-- Row Carry -->
+            <div id="b1-row-carry" class="grid grid-cols-6 text-center mb-1">
+              <div class="text-[7px] text-yellow-500 font-bold flex items-center justify-center leading-none">Kumpul<br>Semula</div>
+              <div id="b1-carry-box-puluhRibu" class="hidden px-0.5"><input type="text" id="b1-carry-puluhRibu" readonly class="w-6 h-6 bg-slate-900 border border-dashed border-yellow-500/50 rounded-full text-center text-xs font-black text-yellow-400 focus:outline-none transition-all mx-auto"></div>
+              <div id="b1-carry-box-ribu" class="hidden px-0.5"><input type="text" id="b1-carry-ribu" readonly class="w-6 h-6 bg-slate-900 border border-dashed border-yellow-500/50 rounded-full text-center text-xs font-black text-yellow-400 focus:outline-none transition-all mx-auto"></div>
+              <div id="b1-carry-box-ratus" class="px-0.5"><input type="text" id="b1-carry-ratus" readonly class="w-6 h-6 bg-slate-900 border border-dashed border-yellow-500/50 rounded-full text-center text-xs font-black text-yellow-400 focus:outline-none transition-all mx-auto"></div>
+              <div id="b1-carry-box-puluh" class="px-0.5"><input type="text" id="b1-carry-puluh" readonly class="w-6 h-6 bg-slate-900 border border-dashed border-yellow-500/50 rounded-full text-center text-xs font-black text-yellow-400 focus:outline-none transition-all mx-auto"></div>
+              <div class="opacity-0 w-6 h-6 mx-auto"></div>
+            </div>
+            <!-- Number 1 -->
+            <div id="b1-row-n1" class="grid grid-cols-6 text-center text-lg font-bold mb-1">
+              <div></div>
+              <div id="b1-num1-box-puluhRibu" class="hidden px-0.5"><input type="text" id="b1-num1-puluhRibu" onclick="focusBox('b1-num1-puluhRibu')" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-orange-200 focus:outline-none cursor-pointer transition-all mx-auto"></div>
+              <div id="b1-num1-box-ribu" class="hidden px-0.5"><input type="text" id="b1-num1-ribu" onclick="focusBox('b1-num1-ribu')" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-purple-200 focus:outline-none cursor-pointer transition-all mx-auto"></div>
+              <div id="b1-num1-box-ratus" class="px-0.5"><input type="text" id="b1-num1-ratus" onclick="focusBox('b1-num1-ratus')" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-blue-200 focus:outline-none cursor-pointer transition-all mx-auto"></div>
+              <div id="b1-num1-box-puluh" class="px-0.5"><input type="text" id="b1-num1-puluh" onclick="focusBox('b1-num1-puluh')" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-pink-200 focus:outline-none cursor-pointer transition-all mx-auto"></div>
+              <div id="b1-num1-box-sa" class="px-0.5"><input type="text" id="b1-num1-sa" onclick="focusBox('b1-num1-sa')" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-emerald-200 focus:outline-none cursor-pointer transition-all mx-auto"></div>
+            </div>
+            <!-- Number 2 -->
+            <div id="b1-row-n2" class="grid grid-cols-6 text-center text-lg font-bold mb-1">
+              <div class="text-indigo-500 flex items-center justify-center text-xl font-black">+</div>
+              <div id="b1-num2-box-puluhRibu" class="hidden px-0.5"><input type="text" id="b1-num2-puluhRibu" onclick="focusBox('b1-num2-puluhRibu')" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-orange-200 focus:outline-none cursor-pointer transition-all mx-auto"></div>
+              <div id="b1-num2-box-ribu" class="hidden px-0.5"><input type="text" id="b1-num2-ribu" onclick="focusBox('b1-num2-ribu')" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-purple-200 focus:outline-none cursor-pointer transition-all mx-auto"></div>
+              <div id="b1-num2-box-ratus" class="px-0.5"><input type="text" id="b1-num2-ratus" onclick="focusBox('b1-num2-ratus')" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-blue-200 focus:outline-none cursor-pointer transition-all mx-auto"></div>
+              <div id="b1-num2-box-puluh" class="px-0.5"><input type="text" id="b1-num2-puluh" onclick="focusBox('b1-num2-puluh')" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-pink-200 focus:outline-none cursor-pointer transition-all mx-auto"></div>
+              <div id="b1-num2-box-sa" class="px-0.5"><input type="text" id="b1-num2-sa" onclick="focusBox('b1-num2-sa')" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-emerald-200 focus:outline-none cursor-pointer transition-all mx-auto"></div>
+            </div>
+            <div class="h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-full my-1.5"></div>
+            <!-- Answer 1 -->
+            <div id="b1-row-ans" class="grid grid-cols-6 text-center text-lg font-extrabold">
+              <div></div>
+              <div id="b1-ans-box-puluhRibu" class="hidden px-0.5"><input type="text" id="b1-ans-puluhRibu" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-orange-300 focus:outline-none transition-all mx-auto"></div>
+              <div id="b1-ans-box-ribu" class="hidden px-0.5"><input type="text" id="b1-ans-ribu" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-purple-300 focus:outline-none transition-all mx-auto"></div>
+              <div id="b1-ans-box-ratus" class="px-0.5"><input type="text" id="b1-ans-ratus" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-blue-300 focus:outline-none transition-all mx-auto"></div>
+              <div id="b1-ans-box-puluh" class="px-0.5"><input type="text" id="b1-ans-puluh" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-pink-300 focus:outline-none transition-all mx-auto"></div>
+              <div id="b1-ans-box-sa" class="px-0.5"><input type="text" id="b1-ans-sa" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-emerald-300 focus:outline-none transition-all mx-auto"></div>
+            </div>
+          </div>
+
+          <!-- ARROW (Hidden default) -->
+          <div id="lazim-arrow" class="hidden text-3xl text-cyan-500 drop-shadow-[0_0_8px_rgba(6,182,212,0.8)] font-black flex items-center justify-center h-full shrink-0">
+            <span>➡️</span>
+          </div>
+
+          <!-- BENTUK LAZIM BLOCK 2 (Hidden default) -->
+          <div id="block-lazim-2" class="hidden relative bg-slate-950 border border-slate-800 p-3 rounded-2xl shadow-xl w-[310px] shrink-0">
+            <!-- Headers -->
+            <div id="b2-row-hdr" class="grid grid-cols-6 text-center font-bold text-[8px] uppercase tracking-wider mb-1.5">
+              <div></div>
+              <div id="b2-hdr-puluhRibu" class="text-orange-400 hidden">P.Ribu</div>
+              <div id="b2-hdr-ribu" class="text-purple-400 hidden">Ribu</div>
+              <div id="b2-hdr-ratus" class="text-blue-400">Ratus</div>
+              <div id="b2-hdr-puluh" class="text-pink-400">Puluh</div>
+              <div id="b2-hdr-sa" class="text-emerald-400">Sa</div>
+            </div>
+            <!-- Row Carry -->
+            <div id="b2-row-carry" class="grid grid-cols-6 text-center mb-1">
+              <div class="text-[7px] text-yellow-500 font-bold flex items-center justify-center leading-none">Kumpul<br>Semula</div>
+              <div id="b2-carry-box-puluhRibu" class="hidden px-0.5"><input type="text" id="b2-carry-puluhRibu" readonly class="w-6 h-6 bg-slate-900 border border-dashed border-yellow-500/50 rounded-full text-center text-xs font-black text-yellow-400 focus:outline-none transition-all mx-auto"></div>
+              <div id="b2-carry-box-ribu" class="hidden px-0.5"><input type="text" id="b2-carry-ribu" readonly class="w-6 h-6 bg-slate-900 border border-dashed border-yellow-500/50 rounded-full text-center text-xs font-black text-yellow-400 focus:outline-none transition-all mx-auto"></div>
+              <div id="b2-carry-box-ratus" class="px-0.5"><input type="text" id="b2-carry-ratus" readonly class="w-6 h-6 bg-slate-900 border border-dashed border-yellow-500/50 rounded-full text-center text-xs font-black text-yellow-400 focus:outline-none transition-all mx-auto"></div>
+              <div id="b2-carry-box-puluh" class="px-0.5"><input type="text" id="b2-carry-puluh" readonly class="w-6 h-6 bg-slate-900 border border-dashed border-yellow-500/50 rounded-full text-center text-xs font-black text-yellow-400 focus:outline-none transition-all mx-auto"></div>
+              <div class="opacity-0 w-6 h-6 mx-auto"></div>
+            </div>
+            <!-- Number 1 (Auto-filled from Ans 1) -->
+            <div id="b2-row-n1" class="grid grid-cols-6 text-center text-lg font-bold mb-1">
+              <div></div>
+              <div id="b2-num1-box-puluhRibu" class="hidden px-0.5"><input type="text" id="b2-num1-puluhRibu" readonly class="w-8 h-9 bg-slate-900/80 border border-slate-700/50 rounded-lg text-center focus:outline-none transition-all mx-auto font-black text-yellow-300"></div>
+              <div id="b2-num1-box-ribu" class="hidden px-0.5"><input type="text" id="b2-num1-ribu" readonly class="w-8 h-9 bg-slate-900/80 border border-slate-700/50 rounded-lg text-center focus:outline-none transition-all mx-auto font-black text-yellow-300"></div>
+              <div id="b2-num1-box-ratus" class="px-0.5"><input type="text" id="b2-num1-ratus" readonly class="w-8 h-9 bg-slate-900/80 border border-slate-700/50 rounded-lg text-center focus:outline-none transition-all mx-auto font-black text-yellow-300"></div>
+              <div id="b2-num1-box-puluh" class="px-0.5"><input type="text" id="b2-num1-puluh" readonly class="w-8 h-9 bg-slate-900/80 border border-slate-700/50 rounded-lg text-center focus:outline-none transition-all mx-auto font-black text-yellow-300"></div>
+              <div id="b2-num1-box-sa" class="px-0.5"><input type="text" id="b2-num1-sa" readonly class="w-8 h-9 bg-slate-900/80 border border-slate-700/50 rounded-lg text-center focus:outline-none transition-all mx-auto font-black text-yellow-300"></div>
+            </div>
+            <!-- Number 2 -->
+            <div id="b2-row-n2" class="grid grid-cols-6 text-center text-lg font-bold mb-1">
+              <div class="text-indigo-500 flex items-center justify-center text-xl font-black">+</div>
+              <div id="b2-num2-box-puluhRibu" class="hidden px-0.5"><input type="text" id="b2-num2-puluhRibu" onclick="focusBox('b2-num2-puluhRibu')" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-orange-200 focus:outline-none cursor-pointer transition-all mx-auto"></div>
+              <div id="b2-num2-box-ribu" class="hidden px-0.5"><input type="text" id="b2-num2-ribu" onclick="focusBox('b2-num2-ribu')" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-purple-200 focus:outline-none cursor-pointer transition-all mx-auto"></div>
+              <div id="b2-num2-box-ratus" class="px-0.5"><input type="text" id="b2-num2-ratus" onclick="focusBox('b2-num2-ratus')" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-blue-200 focus:outline-none cursor-pointer transition-all mx-auto"></div>
+              <div id="b2-num2-box-puluh" class="px-0.5"><input type="text" id="b2-num2-puluh" onclick="focusBox('b2-num2-puluh')" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-pink-200 focus:outline-none cursor-pointer transition-all mx-auto"></div>
+              <div id="b2-num2-box-sa" class="px-0.5"><input type="text" id="b2-num2-sa" onclick="focusBox('b2-num2-sa')" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-emerald-200 focus:outline-none cursor-pointer transition-all mx-auto"></div>
+            </div>
+            <div class="h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-full my-1.5"></div>
+            <!-- Answer 2 -->
+            <div id="b2-row-ans" class="grid grid-cols-6 text-center text-lg font-extrabold">
+              <div></div>
+              <div id="b2-ans-box-puluhRibu" class="hidden px-0.5"><input type="text" id="b2-ans-puluhRibu" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-orange-300 focus:outline-none transition-all mx-auto"></div>
+              <div id="b2-ans-box-ribu" class="hidden px-0.5"><input type="text" id="b2-ans-ribu" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-purple-300 focus:outline-none transition-all mx-auto"></div>
+              <div id="b2-ans-box-ratus" class="px-0.5"><input type="text" id="b2-ans-ratus" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-blue-300 focus:outline-none transition-all mx-auto"></div>
+              <div id="b2-ans-box-puluh" class="px-0.5"><input type="text" id="b2-ans-puluh" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-pink-300 focus:outline-none transition-all mx-auto"></div>
+              <div id="b2-ans-box-sa" class="px-0.5"><input type="text" id="b2-ans-sa" readonly class="w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-emerald-300 focus:outline-none transition-all mx-auto"></div>
+            </div>
+          </div>
+          
+        </div>
+
+        <!-- GIANT NUMERIC KEYBOARD -->
+        <div class="bg-slate-950 p-2 border border-slate-800 rounded-xl shrink-0 flex flex-col gap-2">
+          <div class="grid grid-cols-5 gap-1.5 max-w-[280px] mx-auto">
+            <button onclick="pressNum(1)" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-md p-1.5 rounded-lg active:scale-90 transition">1</button>
+            <button onclick="pressNum(2)" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-md p-1.5 rounded-lg active:scale-90 transition">2</button>
+            <button onclick="pressNum(3)" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-md p-1.5 rounded-lg active:scale-90 transition">3</button>
+            <button onclick="pressNum(4)" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-md p-1.5 rounded-lg active:scale-90 transition">4</button>
+            <button onclick="pressNum(5)" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-md p-1.5 rounded-lg active:scale-90 transition">5</button>
+            <button onclick="pressNum(6)" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-md p-1.5 rounded-lg active:scale-90 transition">6</button>
+            <button onclick="pressNum(7)" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-md p-1.5 rounded-lg active:scale-90 transition">7</button>
+            <button onclick="pressNum(8)" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-md p-1.5 rounded-lg active:scale-90 transition">8</button>
+            <button onclick="pressNum(9)" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-md p-1.5 rounded-lg active:scale-90 transition">9</button>
+            <button onclick="pressNum(0)" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-md p-1.5 rounded-lg active:scale-90 transition">0</button>
+          </div>
+          <!-- Padam Button -->
+          <button onclick="padamInput()" class="bg-red-950/60 border border-red-500/40 hover:bg-red-900/80 text-red-300 font-bold text-xs p-2.5 rounded-lg active:scale-95 transition mx-auto w-full max-w-[280px] flex items-center justify-center gap-2">
+            <span class="text-base">⌫</span> KOSONGKAN KOTAK PILIHAN
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Column: Revealed letters -->
+      <section class="lg:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between items-center text-center space-y-3">
+        <div class="w-full">
+          <h3 class="text-xs font-bold text-yellow-400 uppercase tracking-wider mb-1">⭐ Kemajuan Ayat Kumpulan ⭐</h3>
+          <p class="text-[9px] text-slate-400 font-medium">Bina dan lengkapkan ayat rahsia anda:</p>
+        </div>
+
+        <div class="flex-grow flex items-center justify-center w-full min-h-[110px]">
+          <div class="flex flex-wrap justify-center gap-2" id="secret-word-container">
+            <!-- Dynamic letters slots -->
+          </div>
+        </div>
+
+        <div class="w-full bg-slate-950 p-2 border border-slate-800 rounded-xl text-[9px] text-slate-400 leading-relaxed">
+          Setiap kotak jawapan mendedahkan sebahagian perkataan mesej rahsia kumpulan anda!
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================================================= -->
+  <!-- HALAMAN 3: LEADERBOARD                                                                    -->
+  <!-- ========================================================================================= -->
+  <div id="screen-leaderboard" class="w-full max-w-5xl mx-auto flex flex-col justify-between space-y-6 hidden z-10 bg-[#020617] p-4 rounded-3xl border border-slate-800">
+    <div class="flex justify-between items-center bg-slate-900 border border-slate-800 rounded-2xl p-4 shrink-0">
+      <div class="flex items-center gap-3">
+        <span class="text-4xl">📊</span>
+        <div>
+          <h1 class="text-lg md:text-xl font-black text-yellow-400">Papan Keputusan Misi Masa Nyata (SP 2.1.4)</h1>
+          <p class="text-[10px] text-slate-400 font-medium">Kelas Active: <span id="leaderboard-class-code-title" class="underline">KELAS-1A</span></p>
+        </div>
+      </div>
+      <button onclick="backToFrontPage()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl border border-slate-700 transition active:scale-95 cursor-pointer">
+        ⬅️ Kembali ke Pangkalan Setup
+      </button>
+    </div>
+    <main class="bg-slate-900 border-2 border-indigo-500 rounded-3xl p-6 shadow-2xl flex-grow space-y-6">
+      <div id="leaderboard-fullscreen-list-feed" class="space-y-5"></div>
+    </main>
+  </div>
+
+  <!-- ========================================================================================= -->
+  <!-- MODAL TRANSISI                                                                            -->
+  <!-- ========================================================================================= -->
+  <div id="room-complete-modal" class="fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-indigo-950 border-4 border-yellow-400 rounded-3xl p-6 max-w-md w-full text-center shadow-2xl relative">
+      <div class="text-5xl mb-3 animate-pulse">🟢🛸⭐</div>
+      <h2 id="room-complete-title" class="text-2xl font-black text-yellow-400 mb-1">SOALAN SELESAI!</h2>
+      <p id="room-complete-desc" class="text-slate-200 text-xs mb-4">Misi pengiraan bagi soalan ini telah diselesaikan dengan jitu.</p>
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl mb-5 text-center">
+        <span class="text-[10px] uppercase text-slate-400 block mb-1">Abjad Mesej Rahsia Yang Terbuka:</span>
+        <div id="room-complete-letters-row" class="flex justify-center gap-3"></div>
+      </div>
+      <div class="flex flex-col gap-2.5">
+        <button id="btn-next-room-modal" onclick="proceedToNextRoom()" class="w-full bg-gradient-to-r from-emerald-500 to-cyan-500 py-3 rounded-2xl font-black text-xs text-slate-950 shadow-md active:scale-95 transition">
+          🚀 TERUSKAN KE SOALAN SETERUSNYA
+        </button>
+        <button id="btn-close-room-home" onclick="closeRoomCompleteAndGoHome()" class="w-full bg-slate-800 hover:bg-slate-700 py-2.5 rounded-xl font-bold text-xs text-white transition">
+          🏠 Kembali ke Halaman
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="time-up-modal" class="fixed inset-0 bg-slate-950/98 z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-indigo-950 border-4 border-red-500 rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl relative">
+      <div class="text-6xl mb-3 animate-pulse">⏰⚠️🚨</div>
+      <h2 class="text-2xl font-black text-red-500 mb-1">MASA TELAH TAMAT!</h2>
+      <p class="text-slate-200 text-xs mb-5">Sesi kuiz 10 minit bagi bilik ini telah tamat tempoh.</p>
+      <button onclick="goToLeaderboardFromTimeUp()" class="w-full bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 py-3 rounded-2xl font-black text-xs text-slate-950 shadow-md active:scale-95 transition">
+        Lihat Keputusan Keseluruhan Kumpulan 📊
+      </button>
+    </div>
+  </div>
+
+  <div id="game-over-modal" class="fixed inset-0 bg-slate-950/95 z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-indigo-900 border-4 border-yellow-400 rounded-3xl p-5 max-w-md w-full text-center shadow-2xl relative">
+      <div class="text-5xl mb-2 animate-pulse">🏆🛸🌌</div>
+      <h2 class="text-2xl font-extrabold text-yellow-400 mb-1">MISI KELAS SELESAI!</h2>
+      <p class="text-slate-100 text-xs mb-4">Syabas semua kumpulan! Roket kargo telah selamat berlepas dan mendarat di Planet CountAble!</p>
+      <div class="bg-slate-950 border border-yellow-500/40 p-3 rounded-2xl max-w-xs mx-auto mb-4">
+        <span class="text-[9px] uppercase text-slate-400 block mb-0.5">Sila baca mesej rahsia kumpulan anda:</span>
+        <div id="completed-phrase-box" class="text-xl font-black tracking-widest text-yellow-400 uppercase">- - - -</div>
+      </div>
+      <div class="bg-indigo-950/60 p-3 rounded-xl mb-4 border border-slate-700/80 text-xs">
+        <h3 class="text-xs font-semibold text-slate-300 mb-1">Ringkasan Bahan Api Kelas:</h3>
+        <div id="final-stats-summary-list" class="space-y-1.5 max-h-[120px] overflow-y-auto"></div>
+      </div>
+      <button onclick="goToLeaderboardFromGameOver()" class="w-full bg-gradient-to-r from-cyan-500 to-indigo-500 py-3 rounded-2xl font-black text-xs text-slate-950 shadow-md active:scale-95 transition">
+        📊 PAPARAN KEPUTUSAN KESELURUHAN KUMPULAN
+      </button>
+    </div>
+  </div>
+
+  <script>
+    function createStars() {
+      const container = document.getElementById('stars-container');
+      if (!container) return;
+      container.innerHTML = ''; 
+      for (let i = 0; i < 50; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        const size = Math.random() * 3 + 1;
+        star.style.width = `${size}px`; star.style.height = `${size}px`;
+        star.style.left = `${Math.random() * 100}%`; star.style.top = `${Math.random() * 100}%`;
+        star.style.animationDelay = `${Math.random() * 4}s`; star.style.opacity = Math.random() * 0.5 + 0.2;
+        container.appendChild(star);
+      }
+    }
+
+    const groupPhrases = [
+      { name: "Kumpulan Alpha", displayPhrase: "ROKET BERJAYA" }, 
+      { name: "Kumpulan Nebula", displayPhrase: "BIJAK MENGIRA" },
+      { name: "Kumpulan Cosmos", displayPhrase: "SAYA SUKA MATH" },
+      { name: "Kumpulan Galaxy", displayPhrase: "ANAK ANGKASAW" },
+      { name: "Kumpulan Nova", displayPhrase: "SAYA HERO KITA" },
+      { name: "Kumpulan Star", displayPhrase: "ROKET TERBANG" }   
+    ];
+
+    const sp214_Questions = [
+      { 
+        id: 0, 
+        text: "Rajah menunjukkan bilangan roti yang telah dijual.<br><br>🥖 Januari : <b class='text-cyan-400'>23 546</b> buku roti<br>🍞 Februari : <b class='text-cyan-400'>30 659</b> buku roti<br><br>Kira <b class='text-yellow-400 underline'>jumlah</b> roti yang telah dijual dalam masa dua bulan tersebut.", 
+        num1: 23546, num2: 30659, style: 'normal'
+      },
+      { 
+        id: 1, 
+        text: "Kementerian Pendidikan Malaysia telah mengedarkan <b class='text-cyan-400'>1 685</b> buah buku teks Matematik, <b class='text-cyan-400'>1 577</b> buah buku teks Bahasa Melayu dan <b class='text-cyan-400'>1 463</b> buah buku teks Pengurusan Diri kepada murid-murid Pendidikan Khas. Kira <b class='text-yellow-400 underline'>jumlah</b> buku teks yang telah diedarkan.", 
+        num1: 1685, num2: 1577, num3: 1463, style: 'two_blocks'
+      },
+      { 
+        id: 2, 
+        text: `
+          <div class='flex flex-col gap-2.5'>
+            <div class='flex items-center gap-3 bg-slate-800/60 p-2.5 rounded-xl border border-slate-700 shadow-md'>
+              <div class='text-4xl bg-indigo-900 rounded-full p-2 border-2 border-indigo-500 shadow-inner leading-none'>🧑‍🚀</div>
+              <div class='text-sm flex-1'><b class='text-cyan-400 block mb-0.5 text-sm uppercase tracking-wider'>Hafiz</b> "Saya ada <b class='text-yellow-400'>859</b> keping setem."</div>
+            </div>
+            <div class='flex items-center gap-3 bg-slate-800/60 p-2.5 rounded-xl border border-slate-700 shadow-md'>
+              <div class='text-4xl bg-pink-900 rounded-full p-2 border-2 border-pink-500 shadow-inner leading-none'>👩‍🚀</div>
+              <div class='text-sm flex-1'><b class='text-pink-400 block mb-0.5 text-sm uppercase tracking-wider'>Shahira</b> "Bilangan setem saya <b class='text-yellow-400'>230</b> keping lebih daripada Hafiz."</div>
+            </div>
+            <div class='mt-1 text-center text-sm font-black text-slate-100 bg-amber-600/20 py-2 rounded-lg border border-amber-500/50 shadow-sm'>
+              Cari <span class='text-amber-400'>JUMLAH</span> setem yang dimiliki oleh Hafiz dan Shahira.
+            </div>
+          </div>`, 
+        num1: 859, num2: 230, style: 'normal'
+      }
+    ];
+
+    let currentClassCode = "KELAS-1A";
+    let globalGroupsData = [];
+    let selectedGroupIndex = 0;
+    let selectedRoomIndex = 0; 
+    let currentSequenceStepIndex = 0;
+    let activeInputSequence = []; 
+    let focusedBoxId = null;
+    let timerInterval = null;
+    let timeLeftSeconds = 600; 
+
+    window.onload = function() {
+      createStars();
+      loadClassData();
+    };
+
+    function confirmClassCode() {
+      const codeField = document.getElementById('class-code-input');
+      const inputVal = codeField.value.trim().toUpperCase();
+      if (!inputVal) { alert("Sila masukkan Kod Kelas yang sah."); return; }
+      saveAllInputsToState(); saveClassData();
+      currentClassCode = inputVal;
+      document.getElementById('active-class-code-indicator').textContent = currentClassCode;
+      document.getElementById('leaderboard-class-code-title').textContent = currentClassCode;
+      loadClassData();
+    }
+
+    function loadClassData() {
+      const saved = localStorage.getItem(`countable_class_v13_${currentClassCode}`);
+      if (saved) {
+        globalGroupsData = JSON.parse(saved);
+      } else {
+        globalGroupsData = [
+          { name: "Kumpulan Alpha", members: ["Ali", "Abu", "Ahmad", "Aminah"], roomProgress: [0, 0, 0], inputsSaved: [{}, {}, {}], phase: [0, 0, 0] },
+          { name: "Kumpulan Nebula", members: ["Chong", "Devi", "Siti", "John"], roomProgress: [0, 0, 0], inputsSaved: [{}, {}, {}], phase: [0, 0, 0] }
+        ];
+        saveClassData();
+      }
+      renderGroupsRegisterCards();
+      refreshFrontPageDropdowns();
+      renderLiveMonitorFeed();
+    }
+
+    function saveClassData() {
+      localStorage.setItem(`countable_class_v13_${currentClassCode}`, JSON.stringify(globalGroupsData));
+    }
+
+    function switchView(targetScreen) {
+      document.getElementById('screen-front-page').classList.add('hidden');
+      document.getElementById('screen-game-active').classList.add('hidden');
+      document.getElementById('screen-leaderboard').classList.add('hidden');
+
+      if (targetScreen === 'front') { document.getElementById('screen-front-page').classList.remove('hidden'); } 
+      else if (targetScreen === 'game') { document.getElementById('screen-game-active').classList.remove('hidden'); } 
+      else if (targetScreen === 'leaderboard') { renderLeaderboardFullscreen(); document.getElementById('screen-leaderboard').classList.remove('hidden'); }
+    }
+
+    function backToFrontPage() {
+      stopCountdownTimer(); saveAllInputsToState(); saveClassData();
+      renderLiveMonitorFeed(); refreshFrontPageDropdowns(); switchView('front');
+    }
+
+    function goToLeaderboardFromTimeUp() {
+      document.getElementById('time-up-modal').classList.add('hidden');
+      saveAllInputsToState(); saveClassData(); switchView('leaderboard');
+    }
+
+    function goToLeaderboardFromGameOver() {
+      document.getElementById('game-over-modal').classList.add('hidden');
+      saveAllInputsToState(); saveClassData(); switchView('leaderboard');
+    }
+
+    function startCountdownTimer() {
+      stopCountdownTimer(); timeLeftSeconds = 600; updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        timeLeftSeconds--; updateTimerDisplay();
+        if (timeLeftSeconds <= 0) { stopCountdownTimer(); document.getElementById('time-up-modal').classList.remove('hidden'); }
+      }, 1000);
+    }
+
+    function stopCountdownTimer() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    }
+
+    function updateTimerDisplay() {
+      const min = Math.floor(timeLeftSeconds / 60); const sec = timeLeftSeconds % 60;
+      const formatted = `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+      const el = document.getElementById('timer-countdown-display');
+      if (el) el.textContent = formatted;
+      const container = document.getElementById('timer-container-box');
+      if (container) {
+        if (timeLeftSeconds < 60) container.classList.add('border-red-500', 'animate-pulse');
+        else container.classList.remove('border-red-500', 'animate-pulse');
+      }
+    }
+
+    function addNewGroup() {
+      const currentCount = globalGroupsData.length;
+      if (currentCount >= 6) { alert("Sesi penyelidikan ini dihadkan kepada 6 kumpulan sahaja."); return; }
+      const nextChar = String.fromCharCode(65 + currentCount); 
+      globalGroupsData.push({
+        name: `Kumpulan ${nextChar}`, members: ["", "", "", ""],
+        roomProgress: [0, 0, 0], inputsSaved: [{}, {}, {}], phase: [0, 0, 0]
+      });
+      saveClassData(); renderGroupsRegisterCards(); refreshFrontPageDropdowns(); renderLiveMonitorFeed();
+    }
+
+    function renderGroupsRegisterCards() {
+      const container = document.getElementById('groups-register-container');
+      if (!container) return; container.innerHTML = "";
+      const colors = ["cyan", "pink", "amber", "emerald", "purple", "orange"];
+      globalGroupsData.forEach((grp, idx) => {
+        const randColor = colors[idx % colors.length];
+        const card = document.createElement('div');
+        card.className = `bg-slate-950 p-3.5 rounded-2xl border border-${randColor}-500/30 group-config-card`;
+        card.setAttribute('data-group-idx', idx);
+        card.innerHTML = `
+          <div class="flex justify-between items-center mb-3 border-b border-slate-800 pb-1.5">
+            <input type="text" value="${grp.name}" class="bg-transparent border-b border-${randColor}-500 font-bold text-xs text-${randColor}-300 focus:outline-none w-32 group-card-title">
+            <span class="text-[9px] bg-slate-950 text-slate-400 px-2 py-0.5 rounded-full font-bold">Kump ${String.fromCharCode(65 + idx)}</span>
+          </div>
+          <div class="space-y-1.5">
+            <input type="text" placeholder="Nama Murid 1" value="${grp.members[0] || ''}" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1 text-xs focus:outline-none m-name-1">
+            <input type="text" placeholder="Nama Murid 2" value="${grp.members[1] || ''}" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1 text-xs focus:outline-none m-name-2">
+            <input type="text" placeholder="Nama Murid 3" value="${grp.members[2] || ''}" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1 text-xs focus:outline-none m-name-3">
+            <input type="text" placeholder="Nama Murid 4" value="${grp.members[3] || ''}" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1 text-xs focus:outline-none m-name-4">
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function saveAllInputsToState() {
+      const cards = document.querySelectorAll('.group-config-card');
+      cards.forEach(card => {
+        const idx = parseInt(card.getAttribute('data-group-idx'));
+        if(globalGroupsData[idx]) {
+          globalGroupsData[idx].name = card.querySelector('.group-card-title').value.trim() || `Kumpulan ${idx+1}`;
+          const m1 = card.querySelector('.m-name-1').value.trim(); const m2 = card.querySelector('.m-name-2').value.trim();
+          const m3 = card.querySelector('.m-name-3').value.trim(); const m4 = card.querySelector('.m-name-4').value.trim();
+          globalGroupsData[idx].members = [m1, m2, m3, m4].filter(n => n !== "");
+        }
+      });
+    }
+
+    function refreshFrontPageDropdowns() {
+      const selectGroup = document.getElementById('select-active-group-dropdown');
+      if (selectGroup) {
+        selectGroup.innerHTML = "";
+        globalGroupsData.forEach((grp, i) => {
+          const opt = document.createElement('option'); opt.value = i; opt.textContent = grp.name;
+          selectGroup.appendChild(opt);
+        });
+      }
+      syncCurrentConfigSelection();
+    }
+
+    function syncCurrentConfigSelection() {
+      const selectGroup = document.getElementById('select-active-group-dropdown');
+      const selectRoom = document.getElementById('select-active-room-dropdown');
+      if (selectGroup) selectedGroupIndex = parseInt(selectGroup.value) || 0;
+      if (selectRoom) selectedRoomIndex = parseInt(selectRoom.value) || 0;
+    }
+
+    function renderLiveMonitorFeed() {
+      saveAllInputsToState();
+      const miniFeed = document.getElementById('live-monitor-dashboard-feed');
+      if (!miniFeed) return; miniFeed.innerHTML = "";
+      globalGroupsData.forEach((grp, i) => {
+        let completedLevelCount = 0;
+        sp214_Questions.forEach(p => { if (grp.roomProgress[p.id] >= 1) completedLevelCount++; });
+        let fuelPct = Math.round((completedLevelCount / 3) * 100);
+
+        const card = document.createElement('div');
+        card.className = "bg-slate-950/80 border border-slate-800/80 p-3.5 rounded-2xl space-y-2.5";
+        card.innerHTML = `
+          <div class="flex justify-between items-center text-xs">
+            <span class="font-extrabold text-slate-100">🚀 ${grp.name}</span>
+            <span class="text-yellow-400 font-extrabold">${fuelPct}% Fuel</span>
+          </div>
+          <div class="h-2 w-full bg-slate-900 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-cyan-400 to-indigo-500 rounded-full" style="width: ${fuelPct}%;"></div>
+          </div>
+          <div class="flex justify-between text-[9px] font-bold">
+            <span class="${grp.roomProgress[0] >= 1 ? 'text-emerald-400' : 'text-slate-500'}">S1: ${grp.roomProgress[0] >= 1 ? 'Selesai' : 'Belum'}</span>
+            <span class="${grp.roomProgress[1] >= 1 ? 'text-emerald-400' : 'text-slate-500'}">S2: ${grp.roomProgress[1] >= 1 ? 'Selesai' : 'Belum'}</span>
+            <span class="${grp.roomProgress[2] >= 1 ? 'text-emerald-400' : 'text-slate-500'}">S3: ${grp.roomProgress[2] >= 1 ? 'Selesai' : 'Belum'}</span>
+          </div>
+        `;
+        miniFeed.appendChild(card);
+      });
+    }
+
+    function renderLeaderboardFullscreen() {
+      saveAllInputsToState();
+      const list = document.getElementById('leaderboard-fullscreen-list-feed');
+      if (!list) return; list.innerHTML = "";
+      globalGroupsData.forEach((grp, i) => {
+        let completedLevelCount = 0;
+        sp214_Questions.forEach(p => { if (grp.roomProgress[p.id] >= 1) completedLevelCount++; });
+        let fuelPct = Math.round((completedLevelCount / 3) * 100);
+
+        const row = document.createElement('div');
+        row.className = "bg-slate-950 p-5 rounded-2xl border border-slate-800 space-y-3";
+        row.innerHTML = `
+          <div class="flex justify-between items-center">
+            <div>
+              <span class="text-lg font-black text-cyan-300">🚀 ${grp.name}</span>
+              <span class="text-xs text-slate-500 block">Ahli: ${grp.members.join(', ') || 'Tiada Murid'}</span>
+            </div>
+            <span class="text-xl font-black text-yellow-400 font-mono">${fuelPct}% Bahan Api</span>
+          </div>
+          <div class="relative bg-slate-900 rounded-full p-2 border border-slate-800 flex items-center h-8">
+            <div class="h-2 bg-slate-950 rounded-full w-full relative overflow-hidden flex items-center">
+              <div class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-400 rounded-full" style="width: ${fuelPct}%;"></div>
+            </div>
+            <div class="absolute top-[8px] -ml-3 transition-all duration-500" style="left: ${fuelPct}%;">🛸</div>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function launchSelectedGameRoom() {
+      saveAllInputsToState(); saveClassData(); syncCurrentConfigSelection();
+      switchView('game'); startCountdownTimer(); loadActiveQuizRoom();
+    }
+
+    function renderDynamicCodebook() {
+      const phraseData = groupPhrases[selectedGroupIndex % groupPhrases.length];
+      const cleanLetters = phraseData.displayPhrase.replace(/\s/g, "");
+      const uniqueLetters = [...new Set(cleanLetters)]; 
+      
+      const container = document.getElementById('dynamic-codebook-container');
+      if (!container) return; container.innerHTML = "";
+      
+      uniqueLetters.forEach((char, index) => {
+        const digit = index % 10;
+        const box = document.createElement('div');
+        box.className = "bg-slate-950 p-1.5 rounded-lg border border-slate-800";
+        box.innerHTML = `
+          <span class="text-slate-500 block text-[8px]">Digit</span>
+          <span class="text-cyan-400 font-bold text-xs">${digit}</span>
+          <span class="text-yellow-400 block text-xs font-bold">${char}</span>
+        `;
+        container.appendChild(box);
+      });
+    }
+
+    function generateSequenceForValues(val1, val2, blockPrefix) {
+      const seq = [];
+      const sum = val1 + val2;
+      const digits1 = getDigitsMap(val1); const digits2 = getDigitsMap(val2);
+
+      let sumSa = digits1.sa + digits2.sa; let carryPuluh = Math.floor(sumSa / 10);
+      seq.push({ type: "ans", col: "sa", expected: sumSa % 10, block: blockPrefix });
+      if (carryPuluh > 0) seq.push({ type: "carry", col: "puluh", expected: carryPuluh, block: blockPrefix });
+
+      let sumPuluh = digits1.puluh + digits2.puluh + carryPuluh; let carryRatus = Math.floor(sumPuluh / 10);
+      seq.push({ type: "ans", col: "puluh", expected: sumPuluh % 10, block: blockPrefix });
+      if (carryRatus > 0) seq.push({ type: "carry", col: "ratus", expected: carryRatus, block: blockPrefix });
+
+      let sumRatus = digits1.ratus + digits2.ratus + carryRatus; let carryRibu = Math.floor(sumRatus / 10);
+      seq.push({ type: "ans", col: "ratus", expected: sumRatus % 10, block: blockPrefix });
+      if (carryRibu > 0) seq.push({ type: "carry", col: "ribu", expected: carryRibu, block: blockPrefix });
+
+      if (sum >= 1000 || val1 >= 1000 || val2 >= 1000) {
+        let sumRibu = digits1.ribu + digits2.ribu + carryRibu; let carryPuluhRibu = Math.floor(sumRibu / 10);
+        seq.push({ type: "ans", col: "ribu", expected: sumRibu % 10, block: blockPrefix });
+        if (carryPuluhRibu > 0) seq.push({ type: "carry", col: "puluhRibu", expected: carryPuluhRibu, block: blockPrefix });
+
+        if (sum >= 10000 || val1 >= 10000 || val2 >= 10000 || carryPuluhRibu > 0) {
+            let sumPuluhRibu = digits1.puluhRibu + digits2.puluhRibu + carryPuluhRibu;
+            seq.push({ type: "ans", col: "puluhRibu", expected: sumPuluhRibu % 10, block: blockPrefix });
+        }
+      }
+      return seq;
+    }
+
+    function getDigitsMap(number) {
+      const map = { puluhRibu: 0, ribu: 0, ratus: 0, puluh: 0, sa: 0 };
+      const str = number.toString().padStart(5, '0');
+      map.puluhRibu = parseInt(str[0]) || 0; map.ribu = parseInt(str[1]) || 0;
+      map.ratus = parseInt(str[2]) || 0; map.puluh = parseInt(str[3]) || 0; map.sa = parseInt(str[4]) || 0;
+      return map;
+    }
+
+    // STRICT GET VAL FUNCTION to solve the premature locking bug entirely
+    function getVal(block, prefix) {
+      let valStr = "";
+      ['puluhRibu', 'ribu', 'ratus', 'puluh', 'sa'].forEach(col => {
+        const el = document.getElementById(`${block}-${prefix}-${col}`);
+        if(el && !el.parentElement.classList.contains('hidden')) {
+          valStr += el.value.trim() === "" ? "-" : el.value.trim();
+        }
+      });
+      valStr = valStr.replace(/^-+/, ''); // buang kotak kosong di hadapan
+      if (valStr === "") return null;
+      if (valStr.includes('-')) return null; // Jika ada ruang kosong tertinggal di tengah/hujung, nombor masih belum siap
+      return parseInt(valStr);
+    }
+
+    function focusBox(boxId) {
+      const g = globalGroupsData[selectedGroupIndex];
+      const p = g.phase[selectedRoomIndex];
+      if (p === 4) return; 
+      if (p === 1 || p === 3) return; 
+
+      if (p === 0 && boxId.startsWith('b2')) return;
+      if (p === 2 && boxId.startsWith('b1')) return;
+
+      if (focusedBoxId) {
+        const prev = document.getElementById(focusedBoxId);
+        if (prev) prev.classList.remove('ring-4', 'ring-cyan-400', 'bg-slate-800');
+      }
+
+      focusedBoxId = boxId;
+      const curr = document.getElementById(focusedBoxId);
+      if (curr) curr.classList.add('ring-4', 'ring-cyan-400', 'bg-slate-800');
+    }
+
+    function applyGridCols(blockPrefix, maxVal) {
+      const hasPuluhRibu = maxVal >= 10000;
+      const hasRibu = maxVal >= 1000;
+      const numCols = hasPuluhRibu ? 6 : (hasRibu ? 5 : 4);
+      
+      ['row-hdr', 'row-carry', 'row-n1', 'row-n2', 'row-ans'].forEach(row => {
+          const el = document.getElementById(`${blockPrefix}-${row}`);
+          if (el) {
+              el.className = el.className.replace(/grid-cols-\d/g, '');
+              el.classList.add(`grid-cols-${numCols}`);
+          }
+      });
+
+      ['puluhRibu', 'ribu', 'ratus', 'puluh', 'sa'].forEach(col => {
+          const show = (col === 'puluhRibu' && hasPuluhRibu) || (col === 'ribu' && hasRibu) || ['ratus', 'puluh', 'sa'].includes(col);
+          ['hdr', 'carry-box', 'num1-box', 'num2-box', 'ans-box'].forEach(t => {
+            const el = document.getElementById(`${blockPrefix}-${t}-${col}`);
+            if (el) {
+              if (show) el.classList.remove('hidden'); else el.classList.add('hidden');
+            }
+          });
+      });
+    }
+
+    function loadActiveQuizRoom() {
+      const g = globalGroupsData[selectedGroupIndex];
+      const r = sp214_Questions[selectedRoomIndex];
+      focusedBoxId = null;
+
+      document.getElementById('header-active-group-title').textContent = g.name;
+      document.getElementById('header-active-room-subtitle').textContent = `Soalan ${selectedRoomIndex + 1}`;
+      document.getElementById('active-word-problem-text').innerHTML = r.text;
+
+      const pills = document.getElementById('active-members-names-pills');
+      pills.innerHTML = "";
+      if(g.members.length === 0) { pills.innerHTML = `<span class="text-[10px] text-slate-500 italic">Tiada murid didaftarkan</span>`; } 
+      else { g.members.forEach(m => { const p = document.createElement('span'); p.className = "bg-slate-800 text-cyan-300 text-[10px] font-semibold px-2.5 py-1 rounded-full border border-slate-700"; p.textContent = m; pills.appendChild(p); }); }
+
+      const block2 = document.getElementById('block-lazim-2');
+      const arrow = document.getElementById('lazim-arrow');
+      const scrollArea = document.getElementById('workspace-scroll-area');
+
+      // Reset configurations
+      block2.classList.add('hidden'); arrow.classList.add('hidden'); 
+
+      // Center if single block question
+      if (r.style === 'two_blocks') {
+          scrollArea.classList.remove('justify-center');
+          scrollArea.classList.add('justify-start');
+      } else {
+          scrollArea.classList.remove('justify-start');
+          scrollArea.classList.add('justify-center');
+      }
+
+      let maxValTotal = r.num1 + r.num2 + (r.num3 || 0);
+      applyGridCols('b1', maxValTotal);
+      
+      if (r.style === 'two_blocks') {
+          applyGridCols('b2', maxValTotal);
+          if (g.phase[selectedRoomIndex] >= 2) {
+              block2.classList.remove('hidden'); arrow.classList.remove('hidden');
+          }
+      } 
+
+      ['b1', 'b2'].forEach(b => {
+        ['num1', 'num2', 'ans', 'carry'].forEach(prefix => {
+          ['puluhRibu', 'ribu', 'ratus', 'puluh', 'sa'].forEach(col => {
+            const el = document.getElementById(`${b}-${prefix}-${col}`);
+            if (el) { 
+              el.value = ""; 
+              el.classList.remove('ring-4', 'ring-cyan-400', 'bg-slate-800', 'bg-emerald-900/50', 'border-emerald-500', 'text-emerald-300', 'text-yellow-300'); 
+            }
+          });
+        });
+      });
+
+      const savedInputs = g.inputsSaved[selectedRoomIndex] || {};
+      for (let cellId in savedInputs) {
+        const el = document.getElementById(cellId);
+        if (el) {
+           el.value = savedInputs[cellId];
+           if (cellId.startsWith('b2-num1-')) el.classList.add('text-yellow-300');
+        }
+      }
+
+      if (g.phase[selectedRoomIndex] === 0 || g.phase[selectedRoomIndex] === 2) {
+          checkAndLockSetup();
+      }
+      
+      if (g.phase[selectedRoomIndex] === 0) {
+        const boxes = [];
+        ['num1', 'num2'].forEach(p => { ['puluhRibu', 'ribu', 'ratus', 'puluh', 'sa'].forEach(c => boxes.push(`b1-${p}-${c}`)); });
+        const visibleBoxes = boxes.filter(id => { const el = document.getElementById(id); return el && !el.parentElement.classList.contains('hidden'); });
+        let firstEmpty = visibleBoxes.find(id => document.getElementById(id).value === "");
+        if (firstEmpty) focusBox(firstEmpty);
+        else if (visibleBoxes.length > 0) focusBox(visibleBoxes[0]);
+      } else if (g.phase[selectedRoomIndex] === 2) {
+        const boxes = [];
+        ['puluhRibu', 'ribu', 'ratus', 'puluh', 'sa'].forEach(c => boxes.push(`b2-num2-${c}`));
+        const visibleBoxes = boxes.filter(id => { const el = document.getElementById(id); return el && !el.parentElement.classList.contains('hidden'); });
+        let firstEmpty = visibleBoxes.find(id => document.getElementById(id).value === "");
+        if (firstEmpty) focusBox(firstEmpty);
+        else if (visibleBoxes.length > 0) focusBox(visibleBoxes[0]);
+      } else {
+        if (g.phase[selectedRoomIndex] === 1) {
+           activeInputSequence = generateSequenceForValues(getVal('b1', 'num1'), getVal('b1', 'num2'), 'b1');
+        } else if (g.phase[selectedRoomIndex] === 3) {
+           activeInputSequence = generateSequenceForValues(getVal('b2', 'num1'), getVal('b2', 'num2'), 'b2');
+        }
+        updateStepInstructionAndHighlights(); 
+      }
+
+      renderDynamicCodebook();
+      renderSecretDecoderSlots();
+      updateHorizontalTrackGraphics();
+    }
+
+    function navigateRoom(direction) {
+      saveAllInputsToState(); saveClassData();
+      let newRoomIdx = selectedRoomIndex + direction;
+      if (newRoomIdx >= 0 && newRoomIdx < 3) { 
+        selectedRoomIndex = newRoomIdx;
+        const selectRoom = document.getElementById('select-active-room-dropdown');
+        if (selectRoom) selectRoom.value = selectedRoomIndex;
+        loadActiveQuizRoom();
+      }
+    }
+
+    function updateStepInstructionAndHighlights() {
+      ['b1', 'b2'].forEach(b => {
+         ['sa', 'puluh', 'ratus', 'ribu', 'puluhRibu'].forEach(col => {
+            const ans = document.getElementById(`${b}-ans-${col}`);
+            const carry = document.getElementById(`${b}-carry-${col}`);
+            if (ans) ans.className = "w-8 h-9 bg-slate-900 border border-slate-700 rounded-lg text-center font-bold text-slate-100 transition-all mx-auto";
+            if (carry) carry.className = "w-6 h-6 bg-slate-900 border border-dashed border-yellow-500/50 rounded-full text-center text-xs font-black text-yellow-400 focus:outline-none transition-all mx-auto";
+         });
+      });
+
+      const g = globalGroupsData[selectedGroupIndex];
+      const p = g.phase[selectedRoomIndex];
+      if (p === 4) return;
+
+      const activeStep = activeInputSequence[currentSequenceStepIndex];
+      if (!activeStep) return;
+
+      const box = document.getElementById(`${activeStep.block}-${activeStep.type}-${activeStep.col}`);
+      if (box) {
+         if (activeStep.type === "ans") box.className += ` active-col-${activeStep.col} animate-pulse`;
+         else box.className += ` active-carry-box animate-pulse`;
+      }
+    }
+
+    function renderSecretDecoderSlots() {
+      const g = globalGroupsData[selectedGroupIndex];
+      const phraseData = groupPhrases[selectedGroupIndex % groupPhrases.length];
+      const container = document.getElementById('secret-word-container');
+      if (!container) return; container.innerHTML = ""; 
+
+      const words = phraseData.displayPhrase.split(" ");
+      const wordsWrapper = document.createElement('div');
+      wordsWrapper.className = "flex flex-col items-center gap-3.5 w-full";
+      
+      let totalAnsFilled = 0;
+      for (let i = 0; i < 3; i++) {
+         if (g.roomProgress[i] >= 1) totalAnsFilled += 10; 
+         else {
+             for (let key in g.inputsSaved[i]) {
+                if (key.includes('-ans-')) totalAnsFilled++;
+             }
+         }
+      }
+
+      let nonSpaceIndex = 0;
+
+      words.forEach(word => {
+        const wordRow = document.createElement('div');
+        wordRow.className = "flex justify-center gap-1.5 flex-wrap";
+        for (let i = 0; i < word.length; i++) {
+          const char = word[i];
+          const slot = document.createElement('div'); slot.className = "flex flex-col items-center w-7 shrink-0";
+          const box = document.createElement('div');
+          
+          box.className = "w-7 h-7 bg-slate-950 border border-slate-800 text-slate-700 font-bold text-xs flex items-center justify-center rounded-lg shadow-inner transition-colors duration-300";
+          box.textContent = "?";
+
+          if (totalAnsFilled > nonSpaceIndex * 1.5) { 
+            box.className = "w-7 h-7 bg-gradient-to-br from-yellow-400 to-amber-500 text-slate-950 font-black text-xs flex items-center justify-center rounded-lg shadow-md transition-colors duration-300";
+            box.textContent = char;
+          }
+          
+          nonSpaceIndex++;
+          slot.appendChild(box); wordRow.appendChild(slot);
+        }
+        wordsWrapper.appendChild(wordRow);
+      });
+      container.appendChild(wordsWrapper);
+    }
+
+    function updateHorizontalTrackGraphics() {
+      const g = globalGroupsData[selectedGroupIndex];
+      let completedRooms = 0;
+      if (g.roomProgress[0] >= 1) completedRooms++;
+      if (g.roomProgress[1] >= 1) completedRooms++;
+      if (g.roomProgress[2] >= 1) completedRooms++;
+      const percentage = (completedRooms / 3) * 100;
+
+      const rocket = document.getElementById('timeline-rocket');
+      const progressBar = document.getElementById('timeline-progress-bar');
+      const distTracker = document.getElementById('distance-tracker');
+      const fuelText = document.getElementById('active-group-live-fuel-text');
+
+      if (rocket) rocket.style.left = `calc(${percentage}% - 14px)`;
+      if (progressBar) progressBar.style.width = `${percentage}%`;
+      if (distTracker) distTracker.textContent = `KEMAJUAN KAWALAN ROKET: ${Math.round(percentage)}% SELESAI`;
+      if (fuelText) fuelText.textContent = `${Math.round(percentage)}%`;
+    }
+
+    function lockBlock(blockPrefix) {
+        ['num1', 'num2'].forEach(prefix => {
+          ['puluhRibu', 'ribu', 'ratus', 'puluh', 'sa'].forEach(col => {
+            const el = document.getElementById(`${blockPrefix}-${prefix}-${col}`);
+            if (el && !el.parentElement.classList.contains('hidden')) {
+              el.classList.add('bg-emerald-900/50', 'border-emerald-500', 'text-emerald-300');
+              el.classList.remove('cursor-pointer');
+            }
+          });
+        });
+    }
+
+    function getRemainingNum(roomIdx, g) {
+        const r = sp214_Questions[roomIdx];
+        if (r.style !== 'two_blocks') return null;
+        
+        const val1 = getVal('b1', 'num1');
+        const val2 = getVal('b1', 'num2');
+        
+        const req = [r.num1, r.num2, r.num3];
+        const used = [val1, val2];
+        
+        for(let v of used) {
+            const idx = req.indexOf(v);
+            if (idx > -1) {
+                req.splice(idx, 1);
+            }
+        }
+        return req.length === 1 ? req[0] : r.num3; 
+    }
+
+    function checkAndLockSetup() {
+      const g = globalGroupsData[selectedGroupIndex];
+      const r = sp214_Questions[selectedRoomIndex];
+      const p = g.phase[selectedRoomIndex];
+
+      if (p === 0) {
+        const val1 = getVal('b1', 'num1'); 
+        const val2 = getVal('b1', 'num2');
+        let isMatch = false;
+
+        if (r.style === 'two_blocks') {
+            const req = [r.num1, r.num2, r.num3];
+            for(let i=0; i<3; i++) {
+                for(let j=i+1; j<3; j++) {
+                    if ((val1 === req[i] && val2 === req[j]) || (val1 === req[j] && val2 === req[i])) {
+                        isMatch = true;
+                        break;
+                    }
+                }
+                if (isMatch) break;
+            }
+        } else {
+            isMatch = ((val1 === r.num1 && val2 === r.num2) || (val1 === r.num2 && val2 === r.num1));
+        }
+
+        if (isMatch) {
+          g.phase[selectedRoomIndex] = 1;
+          activeInputSequence = generateSequenceForValues(val1, val2, 'b1');
+          currentSequenceStepIndex = 0;
+          saveClassData();
+          
+          if (focusedBoxId) {
+             const prev = document.getElementById(focusedBoxId);
+             if (prev) prev.classList.remove('ring-4', 'ring-cyan-400', 'bg-slate-800');
+             focusedBoxId = null;
+          }
+          lockBlock('b1');
+          updateStepInstructionAndHighlights();
+        }
+      } else if (p === 2 && r.style === 'two_blocks') {
+        const val3 = getVal('b2', 'num2');
+        const requiredNum3 = getRemainingNum(selectedRoomIndex, g);
+        
+        if (val3 === requiredNum3) {
+          g.phase[selectedRoomIndex] = 3;
+          const sum1 = getVal('b1', 'ans');
+          activeInputSequence = generateSequenceForValues(sum1, val3, 'b2');
+          currentSequenceStepIndex = 0;
+          saveClassData();
+          
+          if (focusedBoxId) {
+             const prev = document.getElementById(focusedBoxId);
+             if (prev) prev.classList.remove('ring-4', 'ring-cyan-400', 'bg-slate-800');
+             focusedBoxId = null;
+          }
+          lockBlock('b2');
+          updateStepInstructionAndHighlights();
+        }
+      } else if (p === 1 || p === 3 || p === 4) {
+          if (p >= 1) lockBlock('b1');
+          if (p >= 3 && r.style === 'two_blocks') lockBlock('b2');
+      }
+    }
+
+    function padamInput() {
+      const g = globalGroupsData[selectedGroupIndex];
+      const p = g.phase[selectedRoomIndex];
+      if (p === 1 || p === 3 || p === 4) return;
+
+      if (focusedBoxId) {
+        const box = document.getElementById(focusedBoxId);
+        box.value = "";
+        delete g.inputsSaved[selectedRoomIndex][focusedBoxId];
+        saveClassData();
+      }
+    }
+
+    function autoAdvanceFocus() {
+      const g = globalGroupsData[selectedGroupIndex];
+      const p = g.phase[selectedRoomIndex];
+      const boxes = [];
+      
+      if (p === 0) {
+         ['num1', 'num2'].forEach(pr => { ['puluhRibu', 'ribu', 'ratus', 'puluh', 'sa'].forEach(c => boxes.push(`b1-${pr}-${c}`)); });
+      } else if (p === 2) {
+         ['puluhRibu', 'ribu', 'ratus', 'puluh', 'sa'].forEach(c => boxes.push(`b2-num2-${c}`));
+      }
+
+      const visibleBoxes = boxes.filter(id => {
+        const el = document.getElementById(id);
+        return el && !el.parentElement.classList.contains('hidden');
+      });
+      const idx = visibleBoxes.indexOf(focusedBoxId);
+      if (idx !== -1 && idx < visibleBoxes.length - 1) { focusBox(visibleBoxes[idx + 1]); }
+    }
+
+    function pressNum(number) {
+      const g = globalGroupsData[selectedGroupIndex];
+      const p = g.phase[selectedRoomIndex];
+      const r = sp214_Questions[selectedRoomIndex];
+      if (p === 4) return;
+
+      if (p === 0 || p === 2) {
+        if (!focusedBoxId) return;
+        const box = document.getElementById(focusedBoxId);
+        box.value = number;
+        g.inputsSaved[selectedRoomIndex][focusedBoxId] = number;
+        saveClassData();
+        
+        autoAdvanceFocus();
+        checkAndLockSetup();
+        return;
+      }
+
+      const activeStep = activeInputSequence[currentSequenceStepIndex];
+      if (!activeStep) return;
+      const expectedCorrect = activeStep.expected;
+
+      if (number === expectedCorrect) {
+        try { playSound('success'); } catch(e){}
+
+        const cellId = `${activeStep.block}-${activeStep.type}-${activeStep.col}`;
+        g.inputsSaved[selectedRoomIndex][cellId] = number;
+        document.getElementById(cellId).value = number;
+
+        currentSequenceStepIndex++;
+
+        renderSecretDecoderSlots();
+
+        if (currentSequenceStepIndex >= activeInputSequence.length) {
+          if (p === 1) {
+             if (r.style === 'two_blocks') {
+                 g.phase[selectedRoomIndex] = 2;
+                 const sum1 = getVal('b1', 'ans');
+                 const sumMap = getDigitsMap(sum1);
+                 
+                 let started = false;
+                 ['puluhRibu', 'ribu', 'ratus', 'puluh', 'sa'].forEach(col => {
+                     const box = document.getElementById(`b2-num1-${col}`);
+                     if (box && !box.parentElement.classList.contains('hidden')) {
+                         const v = sumMap[col];
+                         if (v > 0) started = true;
+                         if (started || col === 'sa') {
+                            box.value = v;
+                            box.classList.add('text-yellow-300');
+                            g.inputsSaved[selectedRoomIndex][`b2-num1-${col}`] = v;
+                         }
+                     }
+                 });
+                 saveClassData();
+                 
+                 document.getElementById('block-lazim-2').classList.remove('hidden');
+                 document.getElementById('lazim-arrow').classList.remove('hidden');
+                 
+                 setTimeout(() => {
+                    document.getElementById('block-lazim-2').scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                 }, 100);
+
+                 const boxes = []; ['puluhRibu', 'ribu', 'ratus', 'puluh', 'sa'].forEach(c => boxes.push(`b2-num2-${c}`));
+                 const visibleBoxes = boxes.filter(id => document.getElementById(id) && !document.getElementById(id).parentElement.classList.contains('hidden'));
+                 if (visibleBoxes.length > 0) focusBox(visibleBoxes[0]);
+             } else {
+                 g.phase[selectedRoomIndex] = 4;
+                 g.roomProgress[selectedRoomIndex] = 1;
+                 saveClassData();
+                 setTimeout(() => { triggerRoomCompleteTransition(g, r); }, 350);
+             }
+          } else if (p === 3) {
+             g.phase[selectedRoomIndex] = 4;
+             g.roomProgress[selectedRoomIndex] = 1;
+             saveClassData();
+             setTimeout(() => { triggerRoomCompleteTransition(g, r); }, 350);
+          }
+        } else {
+          updateStepInstructionAndHighlights();
+        }
+      } else {
+        try { playSound('incorrect'); } catch(e){}
+        const cellId = `${activeStep.block}-${activeStep.type}-${activeStep.col}`;
+        const box = document.getElementById(cellId);
+        if (box) {
+          box.value = "X";
+          if (activeStep.type === "carry") { box.className = "w-6 h-6 bg-slate-900 border border-red-500 rounded-full text-center text-xs font-black text-red-500 focus:outline-none animate-pulse mx-auto"; } 
+          else { box.className = "w-8 h-9 bg-slate-900 border border-red-500 rounded-lg text-center text-red-500 font-extrabold animate-pulse mx-auto"; }
+          setTimeout(() => { box.value = ""; updateStepInstructionAndHighlights(); }, 1000);
+        }
+      }
+    }
+
+    function triggerRoomCompleteTransition(group, room) {
+      const modal = document.getElementById('room-complete-modal');
+      const title = document.getElementById('room-complete-title');
+      const lettersContainer = document.getElementById('room-complete-letters-row');
+      const nextBtn = document.getElementById('btn-next-room-modal');
+      const homeBtn = document.getElementById('btn-close-room-home');
+
+      title.textContent = `SOALAN ${selectedRoomIndex + 1} SELESAI!`;
+      lettersContainer.innerHTML = "";
+      const phraseData = groupPhrases[selectedGroupIndex % groupPhrases.length];
+      const cleanLetters = phraseData.displayPhrase.replace(/\s/g, "");
+
+      const startIndex = selectedRoomIndex * 4;
+      const endIndex = startIndex + 4;
+
+      for (let i = startIndex; i < endIndex; i++) {
+        const char = cleanLetters[i];
+        if (char) {
+          const card = document.createElement('div');
+          card.className = "w-10 h-10 bg-gradient-to-br from-yellow-400 to-amber-500 text-slate-950 font-black text-lg flex items-center justify-center rounded-xl shadow-md";
+          card.textContent = char; lettersContainer.appendChild(card);
+        }
+      }
+
+      let completedRooms = 0;
+      if (group.roomProgress[0] >= 1) completedRooms++;
+      if (group.roomProgress[1] >= 1) completedRooms++;
+      if (group.roomProgress[2] >= 1) completedRooms++;
+
+      updateHorizontalTrackGraphics();
+
+      if (completedRooms >= 3) {
+        nextBtn.classList.add('hidden');
+        homeBtn.textContent = "🔍 LIHAT AYAT YANG DIBINA";
+        homeBtn.className = "w-full bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 py-3 rounded-2xl font-black text-xs text-slate-950 shadow-md active:scale-95 transition cursor-pointer";
+        homeBtn.onclick = function() { modal.classList.add('hidden'); openGameOverPhraseModal(group); };
+      } else {
+        homeBtn.textContent = "🏠 Kembali ke Dashboard Utama";
+        homeBtn.className = "w-full bg-slate-800 hover:bg-slate-700 py-2.5 rounded-xl font-bold text-xs text-white transition cursor-pointer";
+        homeBtn.onclick = closeRoomCompleteAndGoHome;
+        if (selectedRoomIndex < 2) {
+          nextBtn.classList.remove('hidden'); nextBtn.textContent = `🚀 TERUSKAN KE SOALAN ${selectedRoomIndex + 2}`; nextBtn.onclick = proceedToNextRoom;
+        } else { nextBtn.classList.add('hidden'); }
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function proceedToNextRoom() {
+      document.getElementById('room-complete-modal').classList.add('hidden');
+      if (selectedRoomIndex < 2) {
+        selectedRoomIndex++;
+        const selectRoom = document.getElementById('select-active-room-dropdown');
+        if (selectRoom) selectRoom.value = selectedRoomIndex;
+        loadActiveQuizRoom();
+      }
+    }
+
+    function openGameOverPhraseModal(group) {
+      stopCountdownTimer();
+      const phraseData = groupPhrases[selectedGroupIndex % groupPhrases.length];
+      document.getElementById('completed-phrase-box').textContent = phraseData.displayPhrase;
+      const finalSummaryBox = document.getElementById('final-stats-summary-list');
+      finalSummaryBox.innerHTML = "";
+      globalGroupsData.forEach(grp => {
+        let completedRooms = 0;
+        if (grp.roomProgress[0] >= 1) completedRooms++;
+        if (grp.roomProgress[1] >= 1) completedRooms++;
+        if (grp.roomProgress[2] >= 1) completedRooms++;
+        let pct = Math.round((completedRooms / 3) * 100);
+        finalSummaryBox.innerHTML += `
+          <div class="flex justify-between items-center border-b border-slate-800 pb-1 text-[11px]">
+            <span>🚀 ${grp.name}</span><span class="font-bold text-yellow-400">${pct}% Bahan Api</span>
+          </div>`;
+      });
+      document.getElementById('game-over-modal').classList.remove('hidden');
+    }
+
+    function closeRoomCompleteAndGoHome() { document.getElementById('room-complete-modal').classList.add('hidden'); backToFrontPage(); }
+
+    function playSound(type) {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator(); const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      if (type === 'success') {
+        osc.frequency.setValueAtTime(580, ctx.currentTime); osc.frequency.setValueAtTime(850, ctx.currentTime + 0.1);
+        gain.gain.setValueAtTime(0.1, ctx.currentTime); osc.start(); osc.stop(ctx.currentTime + 0.25);
+      } else if (type === 'incorrect') {
+        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(140, ctx.currentTime); osc.frequency.linearRampToValueAtTime(95, ctx.currentTime + 0.3);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+        osc.start(); osc.stop(ctx.currentTime + 0.3);
+      }
+    }
+  </script>
+</body>
+</html>
